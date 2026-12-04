@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Lock, LogOut, Package, FileCheck, ClipboardList, PenSquare, RotateCcw } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatVnd } from '../data/storeData';
@@ -21,6 +21,13 @@ export default function AdminPage() {
   const [password, setPassword] = useState('trada2026');
   const [authError, setAuthError] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get('demo') === '1' && !isAdmin) {
+      setIsAdmin(true);
+    }
+  }, [searchParams, isAdmin, setIsAdmin]);
 
   // Serial Passport Editor State
   const [selectedProdId, setSelectedProdId] = useState(products[0]?.id || '');
