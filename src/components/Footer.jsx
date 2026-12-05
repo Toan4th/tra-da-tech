@@ -42,7 +42,7 @@ export default function Footer() {
             <li><Link to="/policies" className="hover:text-white">{lang === 'en' ? '14-Day Trial & Dispute Policy' : 'Đổi trả 14 ngày & Tranh chấp'}</Link></li>
             <li>
               <a
-                href="https://www.facebook.com"
+                href="https://www.facebook.com/profile.php?id=61597194151187"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 hover:text-white"
