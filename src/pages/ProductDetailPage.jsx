@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, CheckCircle2, ArrowLeft, ShoppingBag, Cpu, Monitor, Weight, Plug } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, ArrowLeft, ShoppingBag, Cpu, Monitor, Weight, Plug, Info } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatVnd } from '../data/storeData';
 
@@ -15,8 +15,19 @@ export default function ProductDetailPage() {
   const [ssd, setSsd] = useState(product.ssdOptions[0]);
   const [addedBanner, setAddedBanner] = useState(false);
 
-  const ramExtra = ram !== product.ramOptions[0] ? 700000 : 0;
-  const ssdExtra = ssd !== product.ssdOptions[0] ? 600000 : 0;
+  useEffect(() => {
+    setGrade('A+');
+    setRam(product.ramOptions[0]);
+    setSsd(product.ssdOptions[0]);
+    setAddedBanner(false);
+  }, [product.id]);
+
+  const canUpgradeRam = product.ramUpgradeable !== false && product.ramOptions.length > 1;
+  const canUpgradeSsd = product.ssdUpgradeable !== false && product.ssdOptions.length > 1;
+  const isSolderedUnit = product.id === 'macbook-air-m1' || (!canUpgradeRam && !canUpgradeSsd);
+
+  const ramExtra = canUpgradeRam && ram !== product.ramOptions[0] ? 700000 : 0;
+  const ssdExtra = canUpgradeSsd && ssd !== product.ssdOptions[0] ? 600000 : 0;
   const gradeDiscount = product.grades[grade]?.discount || 0;
   const finalPrice = product.basePrice - gradeDiscount + ramExtra + ssdExtra;
 
@@ -39,16 +50,16 @@ export default function ProductDetailPage() {
   };
 
   const diagRows = [
-    ['Unit / Bench Serial', product.diagnostic.unitSerial],
-    ['Enterprise Origin', product.diagnostic.oemOrigin],
-    ['Inspection Date & Tech', `${product.diagnostic.inspectedDate} · ${product.diagnostic.technician}`],
-    ['Battery Health & Cycles', `${product.diagnostic.batteryHealth} (${product.diagnostic.batteryCycles} cycles)`],
-    ['NVMe SSD SMART Audit', product.diagnostic.ssdHealth],
-    ['Thermal Stress & Paste', product.diagnostic.thermalPeak],
-    ['Motherboard PCB Seal', product.diagnostic.motherboardSeal],
-    ['BIOS / MDM / Lock Status', product.diagnostic.biosStatus],
-    ['Display & Pixel Audit', product.diagnostic.screenAudit],
-    ['Data Sanitization', product.diagnostic.dataWipe],
+    [lang === 'en' ? 'Unit / Bench Serial' : 'Mã Serial / Kiểm định', product.diagnostic.unitSerial],
+    [lang === 'en' ? 'Enterprise Origin' : 'Nguồn gốc Doanh nghiệp', product.diagnostic.oemOrigin],
+    [lang === 'en' ? 'Inspection Date & Tech' : 'Ngày & Kỹ thuật viên', `${product.diagnostic.inspectedDate} · ${product.diagnostic.technician}`],
+    [lang === 'en' ? 'Battery Health & Cycles' : 'Sức khỏe Pin & Chu kỳ sạc', `${product.diagnostic.batteryHealth} (${product.diagnostic.batteryCycles} cycles)`],
+    [lang === 'en' ? 'NVMe SSD SMART Audit' : 'Kiểm định SSD NVMe SMART', product.diagnostic.ssdHealth],
+    [lang === 'en' ? 'Thermal Stress & Servicing' : 'Kiểm tra Nhiệt & Bảo dưỡng', product.diagnostic.thermalPeak],
+    [lang === 'en' ? 'Motherboard PCB Seal' : 'Tem Niêm phong Bo mạch', product.diagnostic.motherboardSeal],
+    [lang === 'en' ? 'BIOS / MDM / Lock Status' : 'Trạng thái BIOS / MDM', product.diagnostic.biosStatus],
+    [lang === 'en' ? 'Display & Pixel Audit' : 'Kiểm tra Màn hình & Điểm ảnh', product.diagnostic.screenAudit],
+    [lang === 'en' ? 'Secure Data Erasure' : 'Xóa Dữ liệu Bảo mật', product.diagnostic.dataWipe],
   ];
 
   return (
@@ -64,37 +75,37 @@ export default function ProductDetailPage() {
       <div className="mt-5 grid gap-8 lg:grid-cols-12">
         {/* Left: Product Photo + Core Hardware Specs */}
         <div className="lg:col-span-6">
-          <div className="overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white">
+          <div className="overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white p-2">
             <img
               src={product.image}
               alt={product.name}
-              className="aspect-[4/3] w-full object-cover"
+              className="aspect-[4/3] w-full rounded-xl bg-[#F8FAFC] object-contain"
             />
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
-                <Cpu className="h-4 w-4 text-[#15803D]" /> Processor & GPU
+                <Cpu className="h-4 w-4 text-[#15803D]" /> {lang === 'en' ? 'Processor & GPU' : 'Vi xử lý & Đồ họa'}
               </div>
               <p className="mt-1.5 text-xs text-[#475569]">{product.cpu}</p>
               <p className="text-xs text-[#64748B]">{product.gpu}</p>
             </div>
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
-                <Monitor className="h-4 w-4 text-[#15803D]" /> Display
+                <Monitor className="h-4 w-4 text-[#15803D]" /> {lang === 'en' ? 'Display' : 'Màn hình'}
               </div>
               <p className="mt-1.5 text-xs text-[#475569]">{product.display}</p>
             </div>
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
-                <Weight className="h-4 w-4 text-[#15803D]" /> Weight
+                <Weight className="h-4 w-4 text-[#15803D]" /> {lang === 'en' ? 'Weight' : 'Trọng lượng'}
               </div>
               <p className="mt-1.5 font-mono text-xs text-[#475569]">{product.weight}</p>
             </div>
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
-                <Plug className="h-4 w-4 text-[#15803D]" /> I/O Ports
+                <Plug className="h-4 w-4 text-[#15803D]" /> {lang === 'en' ? 'I/O Ports' : 'Cổng kết nối'}
               </div>
               <p className="mt-1.5 text-xs text-[#475569]">{product.ports}</p>
             </div>
@@ -122,7 +133,8 @@ export default function ProductDetailPage() {
                 {formatVnd(product.marketNewPrice)}
               </span>
               <span className="rounded bg-[#DCFCE7] px-2 py-0.5 font-mono text-xs font-semibold text-[#166534]">
-                Save {Math.round(((product.marketNewPrice - finalPrice) / product.marketNewPrice) * 100)}%
+                {lang === 'en' ? 'Save' : 'Tiết kiệm'}{' '}
+                {Math.round(((product.marketNewPrice - finalPrice) / product.marketNewPrice) * 100)}%
               </span>
             </div>
 
@@ -143,66 +155,121 @@ export default function ProductDetailPage() {
                         : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
                     }`}
                   >
-                    <div className="font-mono text-xs font-bold">{gKey}</div>
+                    <div className="font-mono text-xs font-bold">{gKey} (Bat &gt;={gObj.batteryMin}%)</div>
                     <div className="mt-0.5 text-[11px]">{gObj.label.replace(`Grade ${gKey} `, '')}</div>
                     <div className="mt-1 font-mono text-[11px] text-[#15803D]">
-                      {gObj.discount === 0 ? 'Base' : `-${formatVnd(gObj.discount)}`}
+                      {gObj.discount === 0
+                        ? lang === 'en' ? 'Base' : 'Giá chuẩn'
+                        : `-${formatVnd(gObj.discount)}`}
                     </div>
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* RAM & SSD Selectors */}
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="text-xs font-semibold text-[#111827]">2. Memory (RAM)</label>
-                <div className="mt-1.5 flex flex-col gap-1.5">
-                  {product.ramOptions.map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => setRam(opt)}
-                      className={`rounded-lg border px-3 py-2 text-left font-mono text-xs ${
-                        ram === opt
-                          ? 'border-[#111827] bg-[#111827] text-white'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]'
-                      }`}
-                    >
-                      {opt} {opt !== product.ramOptions[0] ? '(+700k)' : ''}
-                    </button>
-                  ))}
+            {/* RAM & SSD Configuration */}
+            {isSolderedUnit ? (
+              <div className="mt-4 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
+                  <Info className="h-4 w-4 text-[#15803D]" />
+                  <span>
+                    {lang === 'en'
+                      ? '2. Factory-Soldered Memory & Storage (Non-Upgradeable)'
+                      : '2. RAM & Ổ cứng Hàn Cố Định Từ Nhà Máy (Không nâng cấp tại xưởng)'}
+                  </span>
                 </div>
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                  <div className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 font-mono text-xs text-[#111827]">
+                    <div className="text-[10px] uppercase text-[#64748B]">RAM</div>
+                    <div className="font-semibold">{product.ramOptions[0]}</div>
+                  </div>
+                  <div className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 font-mono text-xs text-[#111827]">
+                    <div className="text-[10px] uppercase text-[#64748B]">NVMe SSD</div>
+                    <div className="font-semibold">{product.ssdOptions[0]}</div>
+                  </div>
+                </div>
+                <p className="mt-2.5 text-xs leading-relaxed text-[#475569]">
+                  {lang === 'en' ? product.solderedNoteEn : product.solderedNoteVi}
+                </p>
               </div>
+            ) : (
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="text-xs font-semibold text-[#111827]">
+                    {lang === 'en' ? '2. Memory (RAM)' : '2. Bộ nhớ (RAM)'}
+                  </label>
+                  <div className="mt-1.5 flex flex-col gap-1.5">
+                    {canUpgradeRam ? (
+                      product.ramOptions.map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setRam(opt)}
+                          className={`rounded-lg border px-3 py-2 text-left font-mono text-xs ${
+                            ram === opt
+                              ? 'border-[#111827] bg-[#111827] text-white'
+                              : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]'
+                          }`}
+                        >
+                          {opt} {opt !== product.ramOptions[0] ? '(+700k)' : ''}
+                        </button>
+                      ))
+                    ) : (
+                      <div className="rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-[#334155]">
+                        <div className="font-semibold text-[#111827]">{product.ramOptions[0]}</div>
+                        <div className="mt-0.5 text-[11px] text-[#64748B]">
+                          {lang === 'en'
+                            ? 'Onboard factory RAM (fixed)'
+                            : 'RAM hàn onboard nguyên bản'}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
 
-              <div>
-                <label className="text-xs font-semibold text-[#111827]">3. Storage (NVMe SSD)</label>
-                <div className="mt-1.5 flex flex-col gap-1.5">
-                  {product.ssdOptions.map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => setSsd(opt)}
-                      className={`rounded-lg border px-3 py-2 text-left font-mono text-xs ${
-                        ssd === opt
-                          ? 'border-[#111827] bg-[#111827] text-white'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]'
-                      }`}
-                    >
-                      {opt} {opt !== product.ssdOptions[0] ? '(+600k)' : ''}
-                    </button>
-                  ))}
+                <div>
+                  <label className="text-xs font-semibold text-[#111827]">
+                    {lang === 'en' ? '3. Storage (NVMe SSD)' : '3. Ổ cứng (NVMe SSD)'}
+                  </label>
+                  <div className="mt-1.5 flex flex-col gap-1.5">
+                    {product.ssdOptions.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setSsd(opt)}
+                        className={`rounded-lg border px-3 py-2 text-left font-mono text-xs ${
+                          ssd === opt
+                            ? 'border-[#111827] bg-[#111827] text-white'
+                            : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]'
+                        }`}
+                      >
+                        {opt} {opt !== product.ssdOptions[0] ? '(+600k)' : ''}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             <div className="mt-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#334155]">
-              0% BNPL Student Plan: <strong className="text-[#111827]">{formatVnd(Math.round(finalPrice / 6))}/month × 6</strong> (Fundiin / Kredivo)
+              {lang === 'en' ? (
+                <>
+                  0% 3-Installment Student BNPL:{' '}
+                  <strong className="text-[#111827]">{formatVnd(Math.round(finalPrice / 3))}/month x 3</strong>{' '}
+                  (Fundiin / Kredivo)
+                </>
+              ) : (
+                <>
+                  Trả góp 0% 3 kỳ sinh viên:{' '}
+                  <strong className="text-[#111827]">{formatVnd(Math.round(finalPrice / 3))}/tháng x 3</strong>{' '}
+                  (Fundiin / Kredivo)
+                </>
+              )}
             </div>
 
             {addedBanner && (
               <div className="mt-4 rounded-lg border border-[#15803D] bg-[#DCFCE7] px-3.5 py-2 text-xs font-semibold text-[#166534]">
-                Added to bag. Ready for checkout.
+                {lang === 'en' ? 'Added to bag. Ready for checkout.' : 'Đã thêm vào giỏ. Sẵn sàng thanh toán.'}
               </div>
             )}
 
@@ -239,7 +306,9 @@ export default function ProductDetailPage() {
                   : 'Hộ chiếu Kiểm định Phần cứng 30 Điểm theo Serial'}
               </h2>
               <p className="font-mono text-xs text-[#475569]">
-                Anti-fraud transparency log · Verifiable at /#/verify?serial={product.serialId}
+                {lang === 'en'
+                  ? `Anti-fraud transparency log · Verifiable at /#/verify?serial=${product.serialId}`
+                  : `Nhật ký minh bạch chống gian lận · Tra cứu công khai tại /#/verify?serial=${product.serialId}`}
               </p>
             </div>
           </div>
@@ -247,7 +316,7 @@ export default function ProductDetailPage() {
             to={`/verify?serial=${product.serialId}`}
             className="rounded-lg bg-[#DCFCE7] px-3.5 py-2 font-mono text-xs font-semibold text-[#166534] hover:bg-[#BBF7D0]"
           >
-            Open Public Verification Record
+            {lang === 'en' ? 'Open Public Verification Record' : 'Mở Chứng nhận Tra cứu Công khai'}
           </Link>
         </div>
 
@@ -262,7 +331,7 @@ export default function ProductDetailPage() {
                 <div className="mt-0.5 font-mono text-xs text-[#475569]">{val}</div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[#DCFCE7] px-2 py-0.5 font-mono text-[11px] font-bold text-[#166534]">
-                <CheckCircle2 className="h-3 w-3" /> PASS
+                <CheckCircle2 className="h-3 w-3" /> {lang === 'en' ? 'PASS' : 'ĐẠT'}
               </span>
             </div>
           ))}

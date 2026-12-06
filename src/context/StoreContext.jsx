@@ -4,12 +4,12 @@ import { INITIAL_PRODUCTS, INITIAL_POSTS, INITIAL_ORDERS } from '../data/storeDa
 const StoreContext = createContext(null);
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'tdt_products_v1',
-  POSTS: 'tdt_posts_v1',
-  ORDERS: 'tdt_orders_v1',
-  CART: 'tdt_cart_v1',
-  LANG: 'tdt_lang_v1',
-  ADMIN_AUTH: 'tdt_admin_auth_v1',
+  PRODUCTS: 'tdt_products_v2',
+  POSTS: 'tdt_posts_v2',
+  ORDERS: 'tdt_orders_v2',
+  CART: 'tdt_cart_v2',
+  LANG: 'tdt_lang_v2',
+  ADMIN_AUTH: 'tdt_admin_auth_v2',
 };
 
 function loadState(key, fallback) {

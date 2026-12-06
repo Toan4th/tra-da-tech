@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2, ShieldCheck, CheckCircle2, Lock, QrCode, Smartphone, CreditCard, Truck } from 'lucide-react';
+import { Trash2, CheckCircle2, Lock, QrCode, Smartphone, CreditCard, Truck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatVnd } from '../data/storeData';
 
 export default function CheckoutPage() {
   const { lang, cart, products, addToCart, removeFromCart, placeOrder } = useStore();
+  const isEn = lang === 'en';
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [openBoxCheck, setOpenBoxCheck] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState('VietQR (NAPAS 24/7)');
-  const [consent, setConsent] = useState(true);
+  const [consent, setConsent] = useState(false);
+  const [promoOptIn, setPromoOptIn] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
 
   const totalVnd = cart.reduce((sum, item) => sum + item.price, 0);
@@ -20,28 +22,34 @@ export default function CheckoutPage() {
     {
       id: 'VietQR (NAPAS 24/7)',
       icon: QrCode,
-      title: 'VietQR Instant Bank Transfer (NAPAS 24/7)',
+      title: isEn
+        ? 'VietQR Instant Bank Transfer (NAPAS 24/7)'
+        : 'Chuyển khoản nhanh VietQR (NAPAS 24/7)',
       descEn: '0% fee · Auto-filled transfer memo · Instant order confirmation',
       descVi: 'Phí 0₫ · Tự động điền nội dung CK · Xác nhận đơn tức thì',
     },
     {
       id: 'MoMo / VNPay E-Wallet',
       icon: Smartphone,
-      title: 'MoMo / VNPay Mobile E-Wallet',
+      title: isEn ? 'MoMo / VNPay Mobile E-Wallet' : 'Ví điện tử MoMo / VNPay',
       descEn: 'One-tap biometric app authorization · Zero PAN/CVV stored on our server',
       descVi: 'Xác thực sinh trắc học qua app · Không lưu thông tin thẻ trên server',
     },
     {
-      id: '0% BNPL (Fundiin 6 Months)',
+      id: '0% BNPL (Fundiin 3 Installments)',
       icon: CreditCard,
-      title: '0% Student Installment BNPL (Fundiin)',
-      descEn: `Split into 6 monthly payments (${formatVnd(Math.round((totalVnd || 9490000) / 6))}/mo) via CCCD eKYC`,
-      descVi: `Chia 6 kỳ lãi suất 0% (${formatVnd(Math.round((totalVnd || 9490000) / 6))}/tháng) qua eKYC CCCD`,
+      title: isEn
+        ? '0% 3-Installment Student BNPL (Fundiin / Kredivo)'
+        : 'Trả góp 0% 3 kỳ sinh viên (Fundiin / Kredivo)',
+      descEn: `Split into 3 monthly 0% installments (${formatVnd(Math.round((totalVnd || 9490000) / 3))}/mo) via CCCD online identity verification`,
+      descVi: `Chia 3 kỳ lãi suất 0% (${formatVnd(Math.round((totalVnd || 9490000) / 3))}/tháng) qua xác minh CCCD trực tuyến`,
     },
     {
       id: 'COD + 15-Min Open-Box Check',
       icon: Truck,
-      title: 'Cash on Delivery (COD + 15-Min Đồng Kiểm)',
+      title: isEn
+        ? 'Cash on Delivery (COD + 15-Min Đồng Kiểm)'
+        : 'Thanh toán khi nhận hàng (COD + 15 Phút Đồng Kiểm)',
       descEn: 'Verify serial number, screen & battery health in front of courier before paying',
       descVi: 'Mở hộp kiểm tra Serial, màn hình và pin 15 phút trước khi trả tiền',
     },
@@ -61,6 +69,7 @@ export default function CheckoutPage() {
       config: first.config,
       paymentMethod,
       openBoxCheck,
+      promoOptIn,
       totalVnd,
     });
     setConfirmedOrder(order);
@@ -71,24 +80,25 @@ export default function CheckoutPage() {
       <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
         <div className="rounded-2xl border-2 border-[#15803D] bg-white p-6 sm:p-8">
           <div className="inline-flex items-center gap-2 rounded bg-[#DCFCE7] px-3 py-1 font-mono text-xs font-bold text-[#166534]">
-            <CheckCircle2 className="h-4 w-4" /> ORDER RECORDED & SYNCED TO ADMIN
+            <CheckCircle2 className="h-4 w-4" />
+            {isEn ? 'ORDER RECORDED & SYNCED TO ADMIN' : 'ĐƠN HÀNG ĐÃ GHI NHẬN & ĐỒNG BỘ ADMIN'}
           </div>
           <h1 className="mt-3 text-2xl font-bold text-[#111827]">
-            {lang === 'en' ? 'Order Confirmed' : 'Đặt hàng thành công'}: {confirmedOrder.id}
+            {isEn ? 'Order Confirmed' : 'Đặt hàng thành công'}: {confirmedOrder.id}
           </h1>
           <p className="mt-2 text-sm text-[#475569]">
-            {lang === 'en'
+            {isEn
               ? 'Your order has been logged in the Trà Đá Tech Operations Queue (/admin) for final QC sealing.'
               : 'Đơn hàng đã được đồng bộ vào hệ thống quản trị (/admin) để kỹ thuật viên niêm phong xuất kho.'}
           </p>
 
           <div className="mt-5 space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 font-mono text-xs">
-            <div className="flex justify-between"><span>Customer:</span><strong>{confirmedOrder.customerName}</strong></div>
-            <div className="flex justify-between"><span>Unit / Serial:</span><strong>{confirmedOrder.productName} ({confirmedOrder.serialId})</strong></div>
-            <div className="flex justify-between"><span>Payment Rail:</span><strong>{confirmedOrder.paymentMethod}</strong></div>
-            <div className="flex justify-between"><span>Open-Box Check:</span><strong>{confirmedOrder.openBoxCheck ? '15-Min Đồng kiểm Enabled' : 'Standard'}</strong></div>
+            <div className="flex justify-between"><span>{isEn ? 'Customer:' : 'Khách hàng:'}</span><strong>{confirmedOrder.customerName}</strong></div>
+            <div className="flex justify-between"><span>{isEn ? 'Unit / Serial:' : 'Máy / Serial:'}</span><strong>{confirmedOrder.productName} ({confirmedOrder.serialId})</strong></div>
+            <div className="flex justify-between"><span>{isEn ? 'Payment Rail:' : 'Thanh toán:'}</span><strong>{confirmedOrder.paymentMethod}</strong></div>
+            <div className="flex justify-between"><span>{isEn ? 'Open-Box Check:' : 'Đồng kiểm:'}</span><strong>{confirmedOrder.openBoxCheck ? '15-Min Đồng kiểm Enabled' : 'Standard'}</strong></div>
             <div className="flex justify-between border-t border-[#E2E8F0] pt-2 text-sm text-[#15803D]">
-              <span>Total:</span><strong>{formatVnd(confirmedOrder.totalVnd)}</strong>
+              <span>{isEn ? 'Total:' : 'Tổng cộng:'}</span><strong>{formatVnd(confirmedOrder.totalVnd)}</strong>
             </div>
           </div>
 
@@ -125,13 +135,13 @@ export default function CheckoutPage() {
               to="/admin"
               className="rounded-lg bg-[#111827] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#15803D]"
             >
-              Inspect Order in Admin Back-End (/admin)
+              {isEn ? 'Inspect Order in Admin Back-End (/admin)' : 'Kiểm tra Đơn hàng tại Admin (/admin)'}
             </Link>
             <Link
               to="/"
               className="rounded-lg border border-[#CBD5E1] px-4 py-2.5 text-xs font-semibold text-[#111827]"
             >
-              Back to Storefront
+              {isEn ? 'Back to Storefront' : 'Quay lại Cửa hàng'}
             </Link>
           </div>
         </div>
@@ -143,17 +153,19 @@ export default function CheckoutPage() {
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="border-b border-[#E2E8F0] pb-4">
         <span className="font-mono text-xs font-semibold text-[#15803D]">
-          CH. 5 MULTI-RAIL VIETNAM E-PAYMENT WORKFLOW
+          {isEn
+            ? 'CH. 5 MULTI-RAIL VIETNAM E-PAYMENT WORKFLOW'
+            : 'CHƯƠNG 5 QUY TRÌNH THANH TOÁN ĐA KÊNH VIỆT NAM'}
         </span>
         <h1 className="mt-1 text-2xl font-bold text-[#111827] sm:text-3xl">
-          {lang === 'en' ? 'Checkout & Open-Box Verification' : 'Thanh toán & Đặt lịch Đồng kiểm'}
+          {isEn ? 'Checkout & Open-Box Verification' : 'Thanh toán & Đặt lịch Đồng kiểm'}
         </h1>
       </div>
 
       {cart.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-[#CBD5E1] bg-white p-8 text-center">
           <p className="text-sm text-[#475569]">
-            {lang === 'en' ? 'Your bag is currently empty.' : 'Giỏ hàng của bạn đang trống.'}
+            {isEn ? 'Your bag is currently empty.' : 'Giỏ hàng của bạn đang trống.'}
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <button
@@ -174,13 +186,15 @@ export default function CheckoutPage() {
               }}
               className="rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#166534]"
             >
-              Quick-Add Hero SKU (ThinkPad T14 Gen 2)
+              {isEn
+                ? 'Quick-Add Hero SKU (ThinkPad T14 Gen 2)'
+                : 'Thêm nhanh Mẫu chủ lực (ThinkPad T14 Gen 2)'}
             </button>
             <Link
               to="/"
               className="rounded-lg border border-[#CBD5E1] px-4 py-2.5 text-xs font-semibold text-[#111827]"
             >
-              Browse Catalog
+              {isEn ? 'Browse Catalog' : 'Xem Kho máy'}
             </Link>
           </div>
         </div>
@@ -190,7 +204,7 @@ export default function CheckoutPage() {
           <div className="space-y-6 lg:col-span-7">
             <section className="rounded-2xl border border-[#CBD5E1] bg-white p-6">
               <h2 className="text-base font-bold text-[#111827]">
-                1. {lang === 'en' ? 'Delivery & Inspection Preference' : 'Thông tin giao nhận & Đồng kiểm'}
+                1. {isEn ? 'Delivery & Inspection Preference' : 'Thông tin giao nhận & Đồng kiểm'}
               </h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <input
@@ -198,7 +212,7 @@ export default function CheckoutPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={lang === 'en' ? 'Full Name (e.g. Nguyen Van A)' : 'Họ và tên'}
+                  placeholder={isEn ? 'Full Name (e.g. Nguyen Van A)' : 'Họ và tên'}
                   className="rounded-lg border border-[#CBD5E1] px-3 py-2.5 text-sm outline-none focus:border-[#15803D]"
                 />
                 <input
@@ -206,7 +220,7 @@ export default function CheckoutPage() {
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder={lang === 'en' ? 'Mobile Phone (09xx...)' : 'Số điện thoại'}
+                  placeholder={isEn ? 'Mobile Phone (09xx...)' : 'Số điện thoại'}
                   className="rounded-lg border border-[#CBD5E1] px-3 py-2.5 font-mono text-sm outline-none focus:border-[#15803D]"
                 />
               </div>
@@ -215,7 +229,7 @@ export default function CheckoutPage() {
                 required
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder={lang === 'en' ? 'Delivery Address (Hanoi / Nationwide)' : 'Địa chỉ nhận hàng (Hà Nội / Toàn quốc)'}
+                placeholder={isEn ? 'Delivery Address (Hanoi / Nationwide)' : 'Địa chỉ nhận hàng (Hà Nội / Toàn quốc)'}
                 className="mt-3 w-full rounded-lg border border-[#CBD5E1] px-3 py-2.5 text-sm outline-none focus:border-[#15803D]"
               />
               <label className="mt-4 flex items-start gap-2.5 rounded-lg border border-[#BBF7D0] bg-[#DCFCE7]/40 p-3 text-xs text-[#166534]">
@@ -226,14 +240,22 @@ export default function CheckoutPage() {
                   className="mt-0.5 accent-[#15803D]"
                 />
                 <span>
-                  <strong>15-Minute Open-Box Verification (Đồng kiểm):</strong> Inspect physical serial seal, BIOS lock status, and screen before finalizing courier handoff.
+                  {isEn ? (
+                    <>
+                      <strong>15-Minute Open-Box Verification (Đồng kiểm):</strong> Inspect physical serial seal, BIOS lock status, and screen before finalizing courier handoff.
+                    </>
+                  ) : (
+                    <>
+                      <strong>15 Phút Đồng kiểm khi nhận máy:</strong> Kiểm tra tem niêm phong Serial, trạng thái sạch khóa BIOS/MDM và màn hình trước khi xác nhận nhận hàng.
+                    </>
+                  )}
                 </span>
               </label>
             </section>
 
             <section className="rounded-2xl border border-[#CBD5E1] bg-white p-6">
               <h2 className="text-base font-bold text-[#111827]">
-                2. {lang === 'en' ? 'Select Payment Method' : 'Chọn phương thức thanh toán'}
+                2. {isEn ? 'Select Payment Method' : 'Chọn phương thức thanh toán'}
               </h2>
               <div className="mt-4 space-y-2.5">
                 {paymentOptions.map((opt) => {
@@ -254,7 +276,7 @@ export default function CheckoutPage() {
                       <div>
                         <div className="text-sm font-bold text-[#111827]">{opt.title}</div>
                         <div className="mt-0.5 text-xs text-[#475569]">
-                          {lang === 'en' ? opt.descEn : opt.descVi}
+                          {isEn ? opt.descEn : opt.descVi}
                         </div>
                       </div>
                     </button>
@@ -268,7 +290,7 @@ export default function CheckoutPage() {
           <aside className="lg:col-span-5">
             <div className="rounded-2xl border border-[#CBD5E1] bg-white p-6">
               <h2 className="text-base font-bold text-[#111827]">
-                {lang === 'en' ? 'Order Summary' : 'Tóm tắt đơn hàng'}
+                {isEn ? 'Order Summary' : 'Tóm tắt đơn hàng'}
               </h2>
               <div className="mt-4 space-y-3">
                 {cart.map((item) => (
@@ -299,42 +321,74 @@ export default function CheckoutPage() {
 
               <div className="mt-4 space-y-2 border-t border-[#E2E8F0] pt-4 text-xs text-[#475569]">
                 <div className="flex justify-between">
-                  <span>Insured Express Shipping (GHTK Tech)</span>
-                  <span className="font-mono text-[#15803D]">0 ₫ (Free)</span>
+                  <span>{isEn ? 'Insured Express Shipping (GHTK Tech)' : 'Giao nhanh bảo hiểm (GHTK Tech)'}</span>
+                  <span className="font-mono text-[#15803D]">{isEn ? '0 ₫ (Free)' : '0 ₫ (Miễn phí)'}</span>
                 </div>
                 <div className="flex justify-between text-base font-bold text-[#111827]">
-                  <span>Total Due</span>
+                  <span>{isEn ? 'Total Due' : 'Tổng thanh toán'}</span>
                   <span className="font-mono text-[#15803D]">{formatVnd(totalVnd)}</span>
                 </div>
               </div>
 
-              <label className="mt-4 flex items-start gap-2 text-xs text-[#475569]">
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(e) => setConsent(e.target.checked)}
-                  required
-                  className="mt-0.5 accent-[#15803D]"
-                />
-                <span>
-                  I agree to the{' '}
-                  <Link to="/policies" className="font-semibold text-[#15803D] underline">
-                    PDPL 2026 Privacy Policy & 14-Day Return Terms
-                  </Link>
-                  .
-                </span>
-              </label>
+              <div className="mt-4 space-y-2.5">
+                <label className="flex items-start gap-2 text-xs text-[#475569]">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    required
+                    className="mt-0.5 accent-[#15803D]"
+                  />
+                  <span>
+                    {isEn ? (
+                      <>
+                        I explicitly agree to the{' '}
+                        <Link to="/policies" className="font-semibold text-[#15803D] underline">
+                          PDPL 2026 Privacy Policy & 14-Day Return Terms
+                        </Link>{' '}
+                        for order fulfillment (required).
+                      </>
+                    ) : (
+                      <>
+                        Tôi đồng thuận rõ ràng với{' '}
+                        <Link to="/policies" className="font-semibold text-[#15803D] underline">
+                          Chính sách Bảo mật PDPL 2026 & Điều khoản Đổi trả 14 ngày
+                        </Link>{' '}
+                        để xử lý đơn hàng (bắt buộc).
+                      </>
+                    )}
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-2 text-xs text-[#64748B]">
+                  <input
+                    type="checkbox"
+                    checked={promoOptIn}
+                    onChange={(e) => setPromoOptIn(e.target.checked)}
+                    className="mt-0.5 accent-[#15803D]"
+                  />
+                  <span>
+                    {isEn
+                      ? 'Optional: Opt in to receive student restock alerts & promotional messages (unchecked by default per PDPL 2026).'
+                      : 'Tùy chọn: Đồng ý nhận thông báo lô máy mới và khuyến mãi sinh viên (mặc định không tích sẵn theo PDPL 2026).'}
+                  </span>
+                </label>
+              </div>
 
               <button
                 type="submit"
                 className="mt-5 w-full rounded-lg bg-[#15803D] py-3 text-sm font-semibold text-white hover:bg-[#166534]"
               >
-                {lang === 'en' ? 'Place Order Securely' : 'Xác nhận Đặt hàng'}
+                {isEn ? 'Place Order Securely' : 'Xác nhận Đặt hàng An toàn'}
               </button>
 
               <div className="mt-3 flex items-center justify-center gap-1.5 font-mono text-[11px] text-[#64748B]">
                 <Lock className="h-3.5 w-3.5 text-[#15803D]" />
-                <span>TLS 1.3 Encrypted · Zero Card Storage</span>
+                <span>
+                  {isEn
+                    ? 'TLS 1.3 Encrypted · Zero Card Storage'
+                    : 'Mã hóa TLS 1.3 · Không lưu thông tin thẻ'}
+                </span>
               </div>
             </div>
           </aside>

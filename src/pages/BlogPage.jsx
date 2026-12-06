@@ -34,7 +34,9 @@ export default function BlogPage() {
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="border-b border-[#E2E8F0] pb-6">
         <span className="font-mono text-xs font-semibold text-[#15803D]">
-          TRÀ ĐÁ TECH LAB NOTES · {posts.length} PUBLISHED GUIDES
+          {lang === 'en'
+            ? `TRÀ ĐÁ TECH LAB NOTES · ${posts.length} PUBLISHED GUIDES`
+            : `NHẬT KÝ KỸ THUẬT TRÀ ĐÁ TECH · ${posts.length} BÀI VIẾT CHUYÊN SÂU`}
         </span>
         <h1 className="mt-2 text-3xl font-bold text-[#111827]">
           {lang === 'en'
@@ -43,7 +45,7 @@ export default function BlogPage() {
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[#475569]">
           {lang === 'en'
-            ? 'Field notes from our Hanoi diagnostic bench—helping students verify motherboards, SSD health, thermal throttling, and MDM locks.'
+            ? 'Field notes from our Hanoi diagnostic bench, helping students verify motherboards, SSD health, thermal throttling, and MDM locks.'
             : 'Chia sẻ thực tế từ phòng kỹ thuật Hà Nội giúp sinh viên kiểm tra mainboard, độ bền SSD, tản nhiệt và tránh máy dính MDM.'}
         </p>
       </div>
@@ -118,10 +120,10 @@ export default function BlogPage() {
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-y border-[#E2E8F0] py-4">
               <div className="flex items-center gap-4 font-mono text-xs text-[#475569]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Eye className="h-4 w-4" /> {activePost.views} views
+                  <Eye className="h-4 w-4" /> {activePost.views} {lang === 'en' ? 'views' : 'lượt xem'}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MessageSquare className="h-4 w-4" /> {activePost.comments.length} comments
+                  <MessageSquare className="h-4 w-4" /> {activePost.comments.length} {lang === 'en' ? 'comments' : 'bình luận'}
                 </span>
               </div>
               <button

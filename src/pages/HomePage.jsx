@@ -112,7 +112,7 @@ export default function HomePage() {
                   Grade A+ (99%)
                 </span>
               </div>
-              <div className="aspect-[16/10] w-full overflow-hidden bg-[#F1F5F9]">
+              <div className="aspect-[4/3] w-full overflow-hidden bg-[#F1F5F9]">
                 <img
                   src={heroUnit.image}
                   alt={heroUnit.name}
@@ -179,8 +179,8 @@ export default function HomePage() {
             </h2>
             <p className="mt-1 text-sm text-[#475569]">
               {lang === 'en'
-                ? 'Every unit ships with Arctic MX-4 re-paste, NIST SSD wipe, and transparent telemetry.'
-                : '100% máy đã thay keo tản nhiệt Arctic MX-4, xóa dữ liệu chuẩn NIST và kèm báo cáo thông số thật.'}
+                ? 'Every unit ships with Secure Drive Erasure, thermal servicing (Arctic MX-4 on fan-cooled chassis), and transparent telemetry.'
+                : '100% máy đã qua Xóa Dữ Liệu Bảo Mật, bảo dưỡng tản nhiệt (Arctic MX-4 cho máy có quạt) và kèm báo cáo thông số thật.'}
             </p>
           </div>
 
@@ -208,11 +208,11 @@ export default function HomePage() {
               key={p.id}
               className="flex flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white transition-colors hover:border-[#CBD5E1]"
             >
-              <Link to={`/product/${p.id}`} className="block aspect-[16/10] overflow-hidden bg-[#F1F5F9]">
+              <Link to={`/product/${p.id}`} className="block aspect-[4/3] overflow-hidden bg-[#F8FAFC] p-2">
                 <img
                   src={p.image}
                   alt={p.name}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               </Link>
 
@@ -254,7 +254,8 @@ export default function HomePage() {
                       {formatVnd(p.basePrice)}
                     </div>
                     <div className="font-mono text-[11px] text-[#64748B]">
-                      {lang === 'en' ? 'From' : 'Trả góp'} {formatVnd(Math.round(p.basePrice / 6))}/mo
+                      {lang === 'en' ? 'Fundiin 0% 3x:' : 'Fundiin 0% 3 kỳ:'}{' '}
+                      {formatVnd(Math.round(p.basePrice / 3))}/{lang === 'en' ? 'mo' : 'tháng'}
                     </div>
                   </div>
                   <Link

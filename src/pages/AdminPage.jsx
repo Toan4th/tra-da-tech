@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Lock, LogOut, Package, FileCheck, ClipboardList, PenSquare, RotateCcw } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatVnd } from '../data/storeData';
 
 export default function AdminPage() {
   const {
+    lang,
     products,
     setProducts,
     posts,
@@ -16,18 +17,12 @@ export default function AdminPage() {
     setIsAdmin,
     resetDemoData,
   } = useStore();
+  const isEn = lang === 'en';
 
   const [email, setEmail] = useState('admin@tradatech.vn');
   const [password, setPassword] = useState('trada2026');
   const [authError, setAuthError] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
-  const [searchParams] = useSearchParams();
-
-  useEffect(() => {
-    if (searchParams.get('demo') === '1' && !isAdmin) {
-      setIsAdmin(true);
-    }
-  }, [searchParams, isAdmin, setIsAdmin]);
 
   // Serial Passport Editor State
   const [selectedProdId, setSelectedProdId] = useState(products[0]?.id || '');
@@ -45,7 +40,11 @@ export default function AdminPage() {
       setIsAdmin(true);
       setAuthError('');
     } else {
-      setAuthError('Invalid credentials. Use demo credentials shown below.');
+      setAuthError(
+        isEn
+          ? 'Invalid credentials. Use demo credentials shown below.'
+          : 'Thông tin đăng nhập không đúng. Vui lòng dùng tài khoản mẫu bên dưới.'
+      );
     }
   };
 
@@ -55,16 +54,24 @@ export default function AdminPage() {
         <div className="rounded-2xl border border-[#CBD5E1] bg-white p-7">
           <div className="flex items-center gap-2 text-[#15803D]">
             <Lock className="h-5 w-5" />
-            <span className="font-mono text-xs font-semibold">BACK-END ADMINISTRATION PORTAL</span>
+            <span className="font-mono text-xs font-semibold">
+              {isEn ? 'BACK-END ADMINISTRATION PORTAL' : 'CỔNG QUẢN TRỊ HỆ THỐNG BACK-END'}
+            </span>
           </div>
-          <h1 className="mt-2 text-2xl font-bold text-[#111827]">Trà Đá Tech Operations</h1>
+          <h1 className="mt-2 text-2xl font-bold text-[#111827]">
+            {isEn ? 'Trà Đá Tech Operations' : 'Vận hành Trà Đá Tech'}
+          </h1>
           <p className="mt-1 text-xs text-[#475569]">
-            RBAC-protected merchant console for inventory, 30-point Serial Passports, orders, and Lab Notes CMS.
+            {isEn
+              ? 'Access-controlled merchant console for inventory, 30-point Serial Passports, orders, and Lab Notes CMS.'
+              : 'Bảng điều khiển quản trị có kiểm soát truy cập cho kho máy, Hộ chiếu Serial 30 điểm, đơn hàng và hệ thống bài viết.'}
           </p>
 
           <form onSubmit={handleLogin} className="mt-5 space-y-3">
             <div>
-              <label className="text-xs font-semibold text-[#111827]">Admin Email</label>
+              <label className="text-xs font-semibold text-[#111827]">
+                {isEn ? 'Admin Email' : 'Email Quản trị'}
+              </label>
               <input
                 type="email"
                 value={email}
@@ -73,7 +80,9 @@ export default function AdminPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#111827]">Password</label>
+              <label className="text-xs font-semibold text-[#111827]">
+                {isEn ? 'Password' : 'Mật khẩu'}
+              </label>
               <input
                 type="password"
                 value={password}
@@ -86,19 +95,27 @@ export default function AdminPage() {
               type="submit"
               className="w-full rounded-lg bg-[#111827] py-2.5 text-sm font-semibold text-white hover:bg-[#15803D]"
             >
-              Sign In to Admin Back-End
+              {isEn ? 'Sign In to Admin Back-End' : 'Đăng nhập Trang Quản trị'}
             </button>
           </form>
 
           <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 font-mono text-[11px] text-[#475569]">
-            <div>Demo Email: <strong className="text-[#111827]">admin@tradatech.vn</strong></div>
-            <div>Demo Pass: <strong className="text-[#111827]">trada2026</strong></div>
+            <div>
+              {isEn ? 'Demo Email:' : 'Email mẫu:'}{' '}
+              <strong className="text-[#111827]">admin@tradatech.vn</strong>
+            </div>
+            <div>
+              {isEn ? 'Demo Pass:' : 'Mật khẩu mẫu:'}{' '}
+              <strong className="text-[#111827]">trada2026</strong>
+            </div>
             <button
               type="button"
               onClick={() => setIsAdmin(true)}
               className="mt-2 w-full rounded border border-[#15803D] bg-[#DCFCE7] py-1.5 font-semibold text-[#166534] hover:bg-[#BBF7D0]"
             >
-              One-Click Demo Sign-In (For Evaluation)
+              {isEn
+                ? 'One-Click Demo Sign-In (For Evaluation)'
+                : 'Đăng nhập Nhanh (Dành cho Đánh giá)'}
             </button>
           </div>
         </div>
@@ -125,7 +142,11 @@ export default function AdminPage() {
         p.id === id ? { ...p, diagnostic: { ...p.diagnostic, [field]: val } } : p
       )
     );
-    setDiagUpdateMsg('Saved to live Serial Passport (/verify).');
+    setDiagUpdateMsg(
+      isEn
+        ? 'Saved to live Serial Passport (/verify).'
+        : 'Đã lưu vào Hộ chiếu Serial công khai (/verify).'
+    );
     setTimeout(() => setDiagUpdateMsg(''), 2500);
   };
 
@@ -157,16 +178,18 @@ export default function AdminPage() {
     setPosts((prev) => [newPost, ...prev]);
     setNewPostTitle('');
     setNewPostBody('');
-    setPostMsg('Published live to /#/blog!');
+    setPostMsg(
+      isEn ? 'Published live to /#/blog!' : 'Đã xuất bản trực tiếp lên /#/blog!'
+    );
     setTimeout(() => setPostMsg(''), 3000);
   };
 
   const tabs = [
-    { id: 'overview', label: 'Overview KPIs', icon: Package },
-    { id: 'inventory', label: 'Inventory & Pricing', icon: Package },
-    { id: 'serials', label: 'Serial Passports', icon: FileCheck },
-    { id: 'orders', label: `Orders (${orders.length})`, icon: ClipboardList },
-    { id: 'blog', label: `Blog CMS (${posts.length})`, icon: PenSquare },
+    { id: 'overview', label: isEn ? 'Overview KPIs' : 'Tổng quan KPI', icon: Package },
+    { id: 'inventory', label: isEn ? 'Inventory & Pricing' : 'Kho máy & Giá bán', icon: Package },
+    { id: 'serials', label: isEn ? 'Serial Passports' : 'Hộ chiếu Serial', icon: FileCheck },
+    { id: 'orders', label: isEn ? `Orders (${orders.length})` : `Đơn hàng (${orders.length})`, icon: ClipboardList },
+    { id: 'blog', label: isEn ? `Blog CMS (${posts.length})` : `Quản trị Blog (${posts.length})`, icon: PenSquare },
   ];
 
   return (
@@ -174,11 +197,17 @@ export default function AdminPage() {
       <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#0F172A] p-6 text-white sm:flex-row sm:items-center">
         <div>
           <span className="font-mono text-xs font-semibold text-[#22C55E]">
-            BACK-END OPERATIONS CONSOLE · /#/admin
+            {isEn
+              ? 'BACK-END OPERATIONS CONSOLE · /#/admin'
+              : 'BẢNG ĐIỀU KHIỂN VẬN HÀNH BACK-END · /#/admin'}
           </span>
-          <h1 className="mt-1 text-2xl font-bold">Trà Đá Tech Merchant Admin</h1>
+          <h1 className="mt-1 text-2xl font-bold">
+            {isEn ? 'Trà Đá Tech Merchant Admin' : 'Quản trị Cửa hàng Trà Đá Tech'}
+          </h1>
           <p className="text-xs text-[#94A3B8]">
-            Signed in as admin@tradatech.vn · Changes sync instantly to public storefront via browser state.
+            {isEn
+              ? 'Signed in as admin@tradatech.vn · Changes sync instantly to public storefront via browser state.'
+              : 'Đang đăng nhập admin@tradatech.vn · Thay đổi đồng bộ tức thì ra cửa hàng công khai qua trạng thái trình duyệt.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -187,14 +216,14 @@ export default function AdminPage() {
             onClick={resetDemoData}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#1E293B] px-3 py-2 text-xs font-medium text-[#CBD5E1] hover:text-white"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Reset Demo Data
+            <RotateCcw className="h-3.5 w-3.5" /> {isEn ? 'Reset Demo Data' : 'Khôi phục Dữ liệu mẫu'}
           </button>
           <button
             type="button"
             onClick={() => setIsAdmin(false)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] px-3 py-2 text-xs font-medium text-[#CBD5E1] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#1E293B] px-3 py-2 text-xs font-medium text-[#CBD5E1] hover:text-white"
           >
-            <LogOut className="h-3.5 w-3.5" /> Sign Out
+            <LogOut className="h-3.5 w-3.5" /> {isEn ? 'Sign Out' : 'Đăng xuất'}
           </button>
         </div>
       </div>
@@ -225,26 +254,48 @@ export default function AdminPage() {
       {activeTab === 'overview' && (
         <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-            <div className="font-mono text-xs text-[#64748B]">LOGGED ORDER GMV</div>
+            <div className="font-mono text-xs text-[#64748B]">
+              {isEn ? 'LOGGED ORDER REVENUES' : 'DOANH THU ĐƠN HÀNG ĐÃ GHI NHẬN'}
+            </div>
             <div className="mt-2 font-mono text-2xl font-bold text-[#15803D]">
               {formatVnd(totalRevenue)}
             </div>
-            <div className="mt-1 text-xs text-[#475569]">{orders.length} active/completed orders</div>
+            <div className="mt-1 text-xs text-[#475569]">
+              {orders.length} {isEn ? 'active/completed orders' : 'đơn hàng đang xử lý / hoàn tất'}
+            </div>
           </div>
           <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-            <div className="font-mono text-xs text-[#64748B]">VERIFIED STOCK UNITS</div>
+            <div className="font-mono text-xs text-[#64748B]">
+              {isEn ? 'VERIFIED STOCK UNITS' : 'TỒN KHO ĐÃ KIỂM ĐỊNH'}
+            </div>
             <div className="mt-2 font-mono text-2xl font-bold text-[#111827]">{totalStock}</div>
-            <div className="mt-1 text-xs text-[#475569]">Across {products.length} enterprise SKUs</div>
+            <div className="mt-1 text-xs text-[#475569]">
+              {isEn ? `Across ${products.length} enterprise SKUs` : `Trên ${products.length} mẫu laptop doanh nhân`}
+            </div>
           </div>
           <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-            <div className="font-mono text-xs text-[#64748B]">LAB NOTES ENGAGEMENT</div>
-            <div className="mt-2 font-mono text-2xl font-bold text-[#111827]">{totalBlogLikes} Likes</div>
-            <div className="mt-1 text-xs text-[#475569]">{totalBlogViews} total article views</div>
+            <div className="font-mono text-xs text-[#64748B]">
+              {isEn ? 'LAB NOTES ENGAGEMENT' : 'TƯƠNG TÁC GÓC KỸ THUẬT'}
+            </div>
+            <div className="mt-2 font-mono text-2xl font-bold text-[#111827]">
+              {totalBlogLikes} {isEn ? 'Likes' : 'Lượt thích'}
+            </div>
+            <div className="mt-1 text-xs text-[#475569]">
+              {totalBlogViews} {isEn ? 'total article views' : 'tổng lượt xem bài viết'}
+            </div>
           </div>
           <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-            <div className="font-mono text-xs text-[#64748B]">SECURITY POSTURE</div>
-            <div className="mt-2 font-mono text-xl font-bold text-[#15803D]">TLS 1.3 + NIST</div>
-            <div className="mt-1 text-xs text-[#475569]">PDPL 2026 & Zero-Card-Storage active</div>
+            <div className="font-mono text-xs text-[#64748B]">
+              {isEn ? 'SECURITY POSTURE' : 'TRẠNG THÁI BẢO MẬT'}
+            </div>
+            <div className="mt-2 font-mono text-xl font-bold text-[#15803D]">
+              {isEn ? 'TLS 1.3 + Secure Wipe' : 'TLS 1.3 + Xóa Bảo mật'}
+            </div>
+            <div className="mt-1 text-xs text-[#475569]">
+              {isEn
+                ? 'PDPL 2026 & Zero-Card-Storage active'
+                : 'Tuân thủ PDPL 2026 & Không lưu thẻ'}
+            </div>
           </div>
         </section>
       )}
@@ -255,11 +306,11 @@ export default function AdminPage() {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] font-mono text-[#475569]">
               <tr>
-                <th className="p-3.5">Serial ID</th>
-                <th className="p-3.5">Model</th>
-                <th className="p-3.5">Base Price (VND)</th>
-                <th className="p-3.5">Stock</th>
-                <th className="p-3.5">Store Link</th>
+                <th className="p-3.5">{isEn ? 'Serial ID' : 'Mã Serial'}</th>
+                <th className="p-3.5">{isEn ? 'Model' : 'Mẫu máy'}</th>
+                <th className="p-3.5">{isEn ? 'Base Price (VND)' : 'Giá chuẩn (VNĐ)'}</th>
+                <th className="p-3.5">{isEn ? 'Stock' : 'Tồn kho'}</th>
+                <th className="p-3.5">{isEn ? 'Store Link' : 'Liên kết'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
@@ -287,7 +338,7 @@ export default function AdminPage() {
                   </td>
                   <td className="p-3.5">
                     <Link to={`/product/${p.id}`} className="font-mono text-[#15803D] underline">
-                      View SKU
+                      {isEn ? 'View SKU' : 'Xem máy'}
                     </Link>
                   </td>
                 </tr>
@@ -302,7 +353,9 @@ export default function AdminPage() {
         <section className="mt-6 rounded-2xl border border-[#CBD5E1] bg-white p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-bold text-[#111827]">
-              Edit 30-Point Diagnostic Serial Passport
+              {isEn
+                ? 'Edit 30-Point Diagnostic Serial Passport'
+                : 'Cập nhật Hộ chiếu Kiểm định 30 Điểm theo Serial'}
             </h2>
             <select
               value={selectedProd.id}
@@ -311,7 +364,7 @@ export default function AdminPage() {
             >
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.serialId} — {p.name}
+                  {p.serialId} - {p.name}
                 </option>
               ))}
             </select>
@@ -323,12 +376,12 @@ export default function AdminPage() {
           )}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {[
-              ['batteryHealth', 'Battery Health'],
-              ['ssdHealth', 'NVMe SSD SMART'],
-              ['thermalPeak', 'Thermal Stress Peak'],
-              ['motherboardSeal', 'Motherboard Seal'],
-              ['biosStatus', 'BIOS / MDM Status'],
-              ['technician', 'Assigned Technician'],
+              ['batteryHealth', isEn ? 'Battery Health' : 'Sức khỏe Pin'],
+              ['ssdHealth', isEn ? 'NVMe SSD SMART' : 'Tình trạng SSD NVMe SMART'],
+              ['thermalPeak', isEn ? 'Thermal Stress Peak' : 'Nhiệt độ Kiểm tra Tải'],
+              ['motherboardSeal', isEn ? 'Motherboard Seal' : 'Tem Niêm phong Bo mạch'],
+              ['biosStatus', isEn ? 'BIOS / MDM Status' : 'Trạng thái BIOS / MDM'],
+              ['technician', isEn ? 'Assigned Technician' : 'Kỹ thuật viên Phụ trách'],
             ].map(([field, label]) => (
               <div key={field}>
                 <label className="text-xs font-semibold text-[#111827]">{label}</label>
@@ -358,7 +411,7 @@ export default function AdminPage() {
                   <span className="text-[#64748B]">· {o.createdAt}</span>
                 </div>
                 <div className="mt-1 text-sm font-bold text-[#111827]">
-                  {o.customerName} ({o.phone}) — {o.productName}
+                  {o.customerName} ({o.phone}) - {o.productName}
                 </div>
                 <div className="mt-0.5 text-xs text-[#475569]">
                   {o.address} · {o.paymentMethod} · {o.openBoxCheck ? '15m Đồng kiểm' : 'Standard'}
@@ -388,7 +441,9 @@ export default function AdminPage() {
       {activeTab === 'blog' && (
         <section className="mt-6 grid gap-6 lg:grid-cols-12">
           <form onSubmit={handlePublishPost} className="rounded-2xl border border-[#CBD5E1] bg-white p-6 lg:col-span-6">
-            <h2 className="text-base font-bold text-[#111827]">Publish New Lab Note Post</h2>
+            <h2 className="text-base font-bold text-[#111827]">
+              {isEn ? 'Publish New Lab Note Post' : 'Đăng Bài viết Kỹ thuật mới'}
+            </h2>
             {postMsg && (
               <div className="mt-3 rounded bg-[#DCFCE7] px-3 py-2 font-mono text-xs text-[#166534]">
                 {postMsg}
@@ -400,14 +455,14 @@ export default function AdminPage() {
                 required
                 value={newPostTitle}
                 onChange={(e) => setNewPostTitle(e.target.value)}
-                placeholder="Post Title"
+                placeholder={isEn ? 'Post Title' : 'Tiêu đề bài viết'}
                 className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#15803D]"
               />
               <input
                 type="text"
                 value={newPostCat}
                 onChange={(e) => setNewPostCat(e.target.value)}
-                placeholder="Category"
+                placeholder={isEn ? 'Category' : 'Chuyên mục'}
                 className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 font-mono text-xs outline-none focus:border-[#15803D]"
               />
               <textarea
@@ -415,14 +470,14 @@ export default function AdminPage() {
                 required
                 value={newPostBody}
                 onChange={(e) => setNewPostBody(e.target.value)}
-                placeholder="Write technical guide or announcement..."
+                placeholder={isEn ? 'Write technical guide or announcement...' : 'Nhập nội dung hướng dẫn kỹ thuật hoặc thông báo...'}
                 className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#15803D]"
               />
               <button
                 type="submit"
                 className="rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#166534]"
               >
-                Publish Post to /#/blog
+                {isEn ? 'Publish Post to /#/blog' : 'Xuất bản lên /#/blog'}
               </button>
             </div>
           </form>
@@ -432,9 +487,13 @@ export default function AdminPage() {
               <div key={p.id} className="rounded-xl border border-[#E2E8F0] bg-white p-4">
                 <div className="flex justify-between font-mono text-[11px] text-[#64748B]">
                   <span>#{i + 1} · {p.date}</span>
-                  <span>{p.views} views · {p.likes} likes</span>
+                  <span>
+                    {p.views} {isEn ? 'views' : 'lượt xem'} · {p.likes} {isEn ? 'likes' : 'thích'}
+                  </span>
                 </div>
-                <div className="mt-1 text-sm font-bold text-[#111827]">{p.titleEn}</div>
+                <div className="mt-1 text-sm font-bold text-[#111827]">
+                  {isEn ? p.titleEn : p.titleVi}
+                </div>
               </div>
             ))}
           </div>
